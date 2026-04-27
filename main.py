@@ -89,7 +89,7 @@ class Game:
             self.check_block_hits()
             
             # 检测玩家是否掉出屏幕
-            if self.player.rect.y > SCREEN_HEIGHT + 100:
+            if self.player.rect.y > SCREEN_HEIGHT + SCREEN_BOUNDS_MARGIN:
                 self.player.die()
                 self.game_manager.lose_life()
                 
@@ -147,7 +147,7 @@ class Game:
             if tile.is_hit and not tile.is_empty and tile.content:
                 # 生成道具
                 item_x = tile.rect.x
-                item_y = tile.rect.y - 40
+                item_y = tile.rect.y - ITEM_SPAWN_OFFSET
                 
                 if tile.content == COIN:
                     # 金币直接加分

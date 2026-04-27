@@ -1,14 +1,23 @@
 import pygame
 from settings import *
+from physics import PhysicsEntity, PhysicsEngine, CollisionSide
 
 
-class Enemy(pygame.sprite.Sprite):
+class Enemy(PhysicsEntity):
     def __init__(self, x, y, enemy_type=GOOMBA):
-        super().__init__()
+        if enemy_type == GOOMBA:
+            initial_width = 20
+            initial_height = 20
+        else:
+            initial_width = 20
+            initial_height = 30
+            
+        super().__init__(x, y, initial_width, initial_height, EntityType.ENEMY)
+        
         self.type = enemy_type
         self.direction = "left"
-        self.velocity_x = -ENEMY_SPEED
-        self.velocity_y = 0
+        self.set_velocity(vx=-ENEMY_SPEED)
+        
         self.is_dead = False
         self.is_stomped = False
         self.is_shell = False
@@ -18,25 +27,20 @@ class Enemy(pygame.sprite.Sprite):
         self.animation_timer = 0
         self.death_timer = 0
         
+        self.enemy_gravity = PLAYER_GRAVITY * ENEMY_GRAVITY_MULTIPLIER
+        self.enemy_max_fall_speed = PLAYER_MAX_FALL_SPEED * ENEMY_MAX_FALL_SPEED_MULTIPLIER
+        
         self.load_images()
         self.update_image()
-        self.rect = self.image.get_rect()
-        self.rect.x = x
-        self.rect.y = y
-        
-        self.width = self.rect.width
-        self.height = self.rect.height
         
     def load_images(self):
         if self.type == GOOMBA:
-            # Goomba 图像
             self.images = {
                 "walk_left": self.create_enemy_image(20, 20, BROWN),
                 "walk_right": self.create_enemy_image(20, 20, BROWN),
                 "dead": self.create_enemy_image(20, 10, GRAY)
             }
         elif self.type == KOOPA:
-            # Koopa 图像
             self.images = {
                 "walk_left": self.create_enemy_image(20, 30, GREEN),
                 "walk_right": self.create_enemy_image(20, 30, GREEN),
@@ -71,96 +75,86 @@ class Enemy(pygame.sprite.Sprite):
     def update(self, level):
         if self.is_dead and not self.is_shell:
             self.death_timer += 1
-            if self.death_timer >= 60:
+            if self.death_timer >= ENEMY_DEATH_DURATION:
                 self.kill()
             return
             
         if self.is_shell:
-            self.apply_gravity()
+            self.apply_gravity(self.enemy_gravity, self.enemy_max_fall_speed)
             self.check_collisions(level)
-            self.rect.x += self.shell_velocity
-            self.check_collisions(level)
+            self.apply_shell_movement()
             return
             
-        self.apply_gravity()
-        self.handle_movement()
+        self.apply_gravity(self.enemy_gravity, self.enemy_max_fall_speed)
         self.handle_animation()
         self.check_collisions(level)
         self.update_image()
         
-    def apply_gravity(self):
-        self.velocity_y += PLAYER_GRAVITY * 0.8
-        if self.velocity_y > PLAYER_MAX_FALL_SPEED * 0.8:
-            self.velocity_y = PLAYER_MAX_FALL_SPEED * 0.8
+    def apply_shell_movement(self):
+        if self.shell_velocity != 0:
+            original_velocity = self.velocity_x
+            self.set_velocity(vx=self.shell_velocity)
             
-    def handle_movement(self):
-        self.rect.x += self.velocity_x
-        self.rect.y += self.velocity_y
-        
     def handle_animation(self):
         self.animation_timer += 1
-        if self.animation_timer >= 15:
+        if self.animation_timer >= ANIMATION_ENEMY_WALK_INTERVAL:
             self.animation_frame = (self.animation_frame + 1) % 2
             self.animation_timer = 0
             
     def check_collisions(self, level):
-        # 水平碰撞检测
-        self.rect.x += self.velocity_x
-        horizontal_collisions = pygame.sprite.spritecollide(self, level.tiles, False)
+        x_collision = self.move_x(level.tiles)
+        y_collision = self.move_y(level.tiles)
         
-        for tile in horizontal_collisions:
-            if self.velocity_x > 0:
-                self.rect.right = tile.rect.left
-                self.change_direction()
-            elif self.velocity_x < 0:
-                self.rect.left = tile.rect.right
-                self.change_direction()
-                
-        # 垂直碰撞检测
-        self.rect.y += self.velocity_y
-        vertical_collisions = pygame.sprite.spritecollide(self, level.tiles, False)
-        
-        for tile in vertical_collisions:
-            if self.velocity_y > 0:
-                self.rect.bottom = tile.rect.top
-                self.velocity_y = 0
-            elif self.velocity_y < 0:
-                self.rect.top = tile.rect.bottom
-                self.velocity_y = 0
+        if x_collision["collided"]:
+            self.change_direction()
+            
+        return {
+            "x_collision": x_collision,
+            "y_collision": y_collision
+        }
                 
     def change_direction(self):
         if self.direction == "left":
             self.direction = "right"
-            self.velocity_x = ENEMY_SPEED
+            self.set_velocity(vx=ENEMY_SPEED)
         else:
             self.direction = "left"
-            self.velocity_x = -ENEMY_SPEED
+            self.set_velocity(vx=-ENEMY_SPEED)
             
     def stomp(self):
         if self.type == KOOPA:
             self.is_shell = True
+            self.height = 20
             self.rect.height = 20
             self.is_stomped = True
+            self.set_velocity(vx=0)
         else:
             self.is_dead = True
+            self.height = 10
             self.rect.height = 10
-            self.velocity_x = 0
-            self.velocity_y = 0
+            self.set_velocity(vx=0, vy=0)
             
     def kick_shell(self, direction):
         if self.is_shell:
-            self.shell_velocity = 8 if direction == "right" else -8
+            if direction == "right":
+                self.shell_velocity = 8
+                self.set_velocity(vx=8)
+            else:
+                self.shell_velocity = -8
+                self.set_velocity(vx=-8)
             
     def collide_with_player(self, player):
         if self.is_dead:
             return False
             
-        # 检测玩家是否从上方踩踏敌人
-        if player.velocity_y > 0 and player.rect.bottom <= self.rect.top + 10:
+        if PhysicsEngine.is_stomp_attack(player, self):
             self.stomp()
-            player.jump()  # 玩家踩踏后小跳一下
-            return True  # 表示成功踩踏
+            player.stomp_bounce()
+            return True
             
-        # 否则玩家受到伤害
+        if self.is_shell and self.shell_velocity == 0:
+            self.kick_shell(player.direction)
+            return True
+            
         player.take_damage()
         return False

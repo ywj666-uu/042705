@@ -1,18 +1,17 @@
 import pygame
 from settings import *
+from physics import PhysicsEntity, PhysicsEngine, CollisionSide
 
 
-class Player(pygame.sprite.Sprite):
+class Player(PhysicsEntity):
     def __init__(self, x, y):
-        super().__init__()
+        super().__init__(x, y, 20, 20, EntityType.PLAYER)
+        
         self.state = PLAYER_STATE_SMALL
         self.direction = "right"
         self.is_jumping = False
         self.is_running = False
         self.is_dead = False
-        
-        self.velocity_x = 0
-        self.velocity_y = 0
         
         self.animation_frame = 0
         self.animation_timer = 0
@@ -22,15 +21,8 @@ class Player(pygame.sprite.Sprite):
         
         self.load_images()
         self.update_image()
-        self.rect = self.image.get_rect()
-        self.rect.x = x
-        self.rect.y = y
-        
-        self.ground_tile = None
-        self.on_ground = False
         
     def load_images(self):
-        # 小玛丽图像
         self.small_images = {
             "idle_right": self.create_image(20, 20, RED),
             "idle_left": self.create_image(20, 20, BLUE),
@@ -42,7 +34,6 @@ class Player(pygame.sprite.Sprite):
             "jump_left": self.create_image(20, 20, BLUE)
         }
         
-        # 大玛丽图像
         self.big_images = {
             "idle_right": self.create_image(20, 30, RED),
             "idle_left": self.create_image(20, 30, BLUE),
@@ -86,7 +77,7 @@ class Player(pygame.sprite.Sprite):
         
     def update(self, keys, level):
         if self.is_dead:
-            self.velocity_y += PLAYER_GRAVITY
+            self.apply_gravity(PLAYER_GRAVITY, PLAYER_MAX_FALL_SPEED)
             self.rect.y += self.velocity_y
             return
             
@@ -96,22 +87,24 @@ class Player(pygame.sprite.Sprite):
                 self.is_invincible = False
                 
         self.handle_input(keys)
-        self.apply_gravity()
+        self.apply_gravity(PLAYER_GRAVITY, PLAYER_MAX_FALL_SPEED)
         self.handle_animation()
         self.update_image()
-        self.check_collisions(level)
+        
+        collision_result = self.check_collisions(level)
+        return collision_result
         
     def handle_input(self, keys):
         self.velocity_x = 0
         self.is_running = False
         
         if keys[pygame.K_LEFT]:
-            self.velocity_x = -PLAYER_SPEED
+            self.set_velocity(vx=-PLAYER_SPEED)
             self.direction = "left"
             self.is_running = True
             
         if keys[pygame.K_RIGHT]:
-            self.velocity_x = PLAYER_SPEED
+            self.set_velocity(vx=PLAYER_SPEED)
             self.direction = "right"
             self.is_running = True
             
@@ -121,80 +114,65 @@ class Player(pygame.sprite.Sprite):
                 
     def jump(self):
         self.is_jumping = True
-        self.velocity_y = PLAYER_JUMP_SPEED
+        self.set_velocity(vy=PLAYER_JUMP_SPEED)
         self.on_ground = False
         
-    def apply_gravity(self):
-        if not self.on_ground:
-            self.velocity_y += PLAYER_GRAVITY
-            if self.velocity_y > PLAYER_MAX_FALL_SPEED:
-                self.velocity_y = PLAYER_MAX_FALL_SPEED
-                
     def handle_animation(self):
         if self.is_running:
             self.animation_timer += 1
-            if self.animation_timer >= 10:
+            if self.animation_timer >= ANIMATION_PLAYER_WALK_INTERVAL:
                 self.animation_frame += 1
                 self.animation_timer = 0
                 
     def check_collisions(self, level):
-        self.on_ground = False
-        self.ground_tile = None
+        x_collision = self.move_x(level.tiles)
+        y_collision = self.move_y(level.tiles)
         
-        # 水平移动和碰撞
-        self.rect.x += self.velocity_x
-        horizontal_collisions = pygame.sprite.spritecollide(self, level.tiles, False)
-        
-        for tile in horizontal_collisions:
-            if self.velocity_x > 0:
-                self.rect.right = tile.rect.left
-            elif self.velocity_x < 0:
-                self.rect.left = tile.rect.right
+        if y_collision["side"] == CollisionSide.TOP and y_collision["tile"]:
+            tile = y_collision["tile"]
+            if tile.type in [QUESTION_BLOCK, BRICK]:
+                tile.hit()
                 
-        # 垂直移动和碰撞
-        self.rect.y += self.velocity_y
-        vertical_collisions = pygame.sprite.spritecollide(self, level.tiles, False)
+        return {
+            "x_collision": x_collision,
+            "y_collision": y_collision
+        }
         
-        for tile in vertical_collisions:
-            if self.velocity_y > 0:
-                self.rect.bottom = tile.rect.top
-                self.velocity_y = 0
-                self.on_ground = True
-                self.is_jumping = False
-                self.ground_tile = tile
-            elif self.velocity_y < 0:
-                self.rect.top = tile.rect.bottom
-                self.velocity_y = 0
-                # 顶砖块
-                if tile.type in [QUESTION_BLOCK, BRICK]:
-                    tile.hit()
-                    
     def power_up(self, power_type):
         if power_type == MUSHROOM and self.state == PLAYER_STATE_SMALL:
             self.state = PLAYER_STATE_BIG
+            self.height = 30
             self.rect.height = 30
             self.is_invincible = True
-            self.invincible_timer = 120
+            self.invincible_timer = PLAYER_INVINCIBLE_DURATION
         elif power_type == FIRE_FLOWER:
             if self.state == PLAYER_STATE_SMALL:
                 self.state = PLAYER_STATE_BIG
+                self.height = 30
+                self.rect.height = 30
             self.state = PLAYER_STATE_FIRE
             self.is_invincible = True
-            self.invincible_timer = 120
+            self.invincible_timer = PLAYER_INVINCIBLE_DURATION
             
     def take_damage(self):
         if self.is_invincible:
-            return
+            return False
             
         if self.state == PLAYER_STATE_SMALL:
             self.die()
+            return True
         else:
             self.state = PLAYER_STATE_SMALL
+            self.height = 20
             self.rect.height = 20
             self.is_invincible = True
-            self.invincible_timer = 120
+            self.invincible_timer = PLAYER_INVINCIBLE_DURATION
+            return True
             
     def die(self):
         self.is_dead = True
-        self.velocity_y = PLAYER_JUMP_SPEED
-        self.velocity_x = 0
+        self.set_velocity(vx=0, vy=PLAYER_JUMP_SPEED)
+        
+    def stomp_bounce(self):
+        self.is_jumping = True
+        self.set_velocity(vy=PLAYER_STOMP_BOUNCE_SPEED)

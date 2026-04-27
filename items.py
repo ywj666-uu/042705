@@ -1,14 +1,23 @@
 import pygame
 from settings import *
+from physics import PhysicsEntity, PhysicsEngine, CollisionSide
 
 
-class Item(pygame.sprite.Sprite):
+class Item(PhysicsEntity):
     def __init__(self, x, y, item_type):
-        super().__init__()
+        if item_type == COIN:
+            initial_width = 15
+            initial_height = 15
+        else:
+            initial_width = 20
+            initial_height = 20
+            
+        super().__init__(x, y, initial_width, initial_height, EntityType.ITEM)
+        
         self.type = item_type
         self.direction = "right"
-        self.velocity_x = 2
-        self.velocity_y = 0
+        self.set_velocity(vx=ITEM_SPEED)
+        
         self.is_active = True
         self.is_collected = False
         
@@ -16,11 +25,11 @@ class Item(pygame.sprite.Sprite):
         self.animation_timer = 0
         self.life_timer = 0
         
+        self.item_gravity = PLAYER_GRAVITY * ITEM_GRAVITY_MULTIPLIER
+        self.item_max_fall_speed = PLAYER_MAX_FALL_SPEED * ITEM_MAX_FALL_SPEED_MULTIPLIER
+        
         self.load_images()
         self.update_image()
-        self.rect = self.image.get_rect()
-        self.rect.x = x
-        self.rect.y = y
         
     def load_images(self):
         if self.type == MUSHROOM:
@@ -62,7 +71,6 @@ class Item(pygame.sprite.Sprite):
     
     def update_image(self):
         if self.type == COIN:
-            # 金币有闪烁动画
             image_key = f"walk_{self.animation_frame + 1}" if self.animation_frame > 0 else "default"
         else:
             image_key = "default"
@@ -74,79 +82,54 @@ class Item(pygame.sprite.Sprite):
             return
             
         if self.type == COIN:
-            # 金币会闪烁然后消失
             self.life_timer += 1
             self.animation_timer += 1
             
-            if self.animation_timer >= 10:
+            if self.animation_timer >= ANIMATION_COIN_INTERVAL:
                 self.animation_frame = (self.animation_frame + 1) % 3
                 self.animation_timer = 0
                 
-            if self.life_timer >= 120:
+            if self.life_timer >= COIN_LIFETIME:
                 self.kill()
                 
             self.update_image()
             return
             
-        # 其他道具的移动逻辑
-        self.apply_gravity()
-        self.handle_movement()
+        self.apply_gravity(self.item_gravity, self.item_max_fall_speed)
         self.handle_animation()
         self.check_collisions(level)
         self.update_image()
         
-    def apply_gravity(self):
-        self.velocity_y += PLAYER_GRAVITY * 0.8
-        if self.velocity_y > PLAYER_MAX_FALL_SPEED * 0.8:
-            self.velocity_y = PLAYER_MAX_FALL_SPEED * 0.8
-            
-    def handle_movement(self):
-        self.rect.x += self.velocity_x
-        self.rect.y += self.velocity_y
-        
     def handle_animation(self):
         if self.type != COIN:
             self.animation_timer += 1
-            if self.animation_timer >= 15:
+            if self.animation_timer >= ANIMATION_ITEM_WALK_INTERVAL:
                 self.animation_frame = (self.animation_frame + 1) % 2
                 self.animation_timer = 0
                 
     def check_collisions(self, level):
-        # 水平碰撞检测
-        self.rect.x += self.velocity_x
-        horizontal_collisions = pygame.sprite.spritecollide(self, level.tiles, False)
+        x_collision = self.move_x(level.tiles)
+        y_collision = self.move_y(level.tiles)
         
-        for tile in horizontal_collisions:
-            if self.velocity_x > 0:
-                self.rect.right = tile.rect.left
-                self.change_direction()
-            elif self.velocity_x < 0:
-                self.rect.left = tile.rect.right
-                self.change_direction()
-                
-        # 垂直碰撞检测
-        self.rect.y += self.velocity_y
-        vertical_collisions = pygame.sprite.spritecollide(self, level.tiles, False)
-        
-        for tile in vertical_collisions:
-            if self.velocity_y > 0:
-                self.rect.bottom = tile.rect.top
-                self.velocity_y = 0
-            elif self.velocity_y < 0:
-                self.rect.top = tile.rect.bottom
-                self.velocity_y = 0
+        if x_collision["collided"]:
+            self.change_direction()
+            
+        return {
+            "x_collision": x_collision,
+            "y_collision": y_collision
+        }
                 
     def change_direction(self):
         if self.direction == "left":
             self.direction = "right"
-            self.velocity_x = 2
+            self.set_velocity(vx=ITEM_SPEED)
         else:
             self.direction = "left"
-            self.velocity_x = -2
+            self.set_velocity(vx=-ITEM_SPEED)
             
     def collect(self, player):
         if self.is_collected:
-            return
+            return None
             
         self.is_collected = True
         
@@ -156,9 +139,8 @@ class Item(pygame.sprite.Sprite):
             player.power_up(FIRE_FLOWER)
         elif self.type == STAR:
             player.is_invincible = True
-            player.invincible_timer = 600  # 10秒无敌
+            player.invincible_timer = STAR_INVINCIBLE_DURATION
         elif self.type == COIN:
-            # 金币收集，增加分数
             pass
             
         self.kill()
