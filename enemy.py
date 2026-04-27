@@ -105,7 +105,7 @@ class Enemy(PhysicsEntity):
         x_collision = self.move_x(level.tiles)
         y_collision = self.move_y(level.tiles)
         
-        if x_collision["collided"]:
+        if x_collision.collided:
             self.change_direction()
             
         return {
@@ -137,11 +137,11 @@ class Enemy(PhysicsEntity):
     def kick_shell(self, direction):
         if self.is_shell:
             if direction == "right":
-                self.shell_velocity = 8
-                self.set_velocity(vx=8)
+                self.shell_velocity = KOOPA_SHELL_SPEED
+                self.set_velocity(vx=KOOPA_SHELL_SPEED)
             else:
-                self.shell_velocity = -8
-                self.set_velocity(vx=-8)
+                self.shell_velocity = -KOOPA_SHELL_SPEED
+                self.set_velocity(vx=-KOOPA_SHELL_SPEED)
             
     def collide_with_player(self, player):
         if self.is_dead:

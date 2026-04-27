@@ -128,8 +128,8 @@ class Player(PhysicsEntity):
         x_collision = self.move_x(level.tiles)
         y_collision = self.move_y(level.tiles)
         
-        if y_collision["side"] == CollisionSide.TOP and y_collision["tile"]:
-            tile = y_collision["tile"]
+        if y_collision.side == CollisionSide.TOP and y_collision.tile is not None:
+            tile = y_collision.tile
             if tile.type in [QUESTION_BLOCK, BRICK]:
                 tile.hit()
                 

@@ -111,7 +111,7 @@ class Item(PhysicsEntity):
         x_collision = self.move_x(level.tiles)
         y_collision = self.move_y(level.tiles)
         
-        if x_collision["collided"]:
+        if x_collision.collided:
             self.change_direction()
             
         return {

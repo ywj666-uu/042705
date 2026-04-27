@@ -31,6 +31,11 @@ class EntityType(Enum):
     ENEMY = auto()
     ITEM = auto()
 
+class PhysicsState(Enum):
+    GROUND = auto()
+    JUMPING = auto()
+    FALLING = auto()
+
 # 玩家设置
 PLAYER_SPEED = 5
 PLAYER_JUMP_SPEED = -15
@@ -49,6 +54,7 @@ ENEMY_SPEED = 2
 ENEMY_GRAVITY_MULTIPLIER = 0.8
 ENEMY_MAX_FALL_SPEED_MULTIPLIER = 0.8
 ENEMY_DEATH_DURATION = 60
+KOOPA_SHELL_SPEED = 8
 GOOMBA = "goomba"
 KOOPA = "koopa"
 
@@ -81,6 +87,13 @@ COLLISION_STOMP_THRESHOLD = 10  # 判定为踩踏的垂直偏移量
 COLLISION_PRECISION = 1  # 碰撞检测的精度（像素）
 SCREEN_BOUNDS_MARGIN = 100  # 屏幕边界检测的余量
 ITEM_SPAWN_OFFSET = 40  # 道具生成时的垂直偏移量
+
+# 固定时间步长配置
+PHYSICS_TIMESTEP = 1.0 / 60.0  # 固定60FPS的物理更新
+MAX_PHYSICS_STEPS = 5  # 每帧最大物理步数，防止螺旋死亡
+
+# 浮点归约配置
+FLOAT_PRECISION = 100  # 精度因子，round(value * 100) / 100
 
 # 动画配置
 ANIMATION_PLAYER_WALK_INTERVAL = 10
