@@ -1,0 +1,106 @@
+{
+    "tile_types": {
+        "ground": {
+            "solid": true,
+            "destructible": false,
+            "bounce_multiplier": 1.0,
+            "friction": 1.0,
+            "can_be_hit": false
+        },
+        "brick": {
+            "solid": true,
+            "destructible": false,
+            "bounce_multiplier": 1.0,
+            "friction": 1.0,
+            "can_be_hit": true,
+            "hp": 1
+        },
+        "question_block": {
+            "solid": true,
+            "destructible": false,
+            "bounce_multiplier": 1.0,
+            "friction": 1.0,
+            "can_be_hit": true,
+            "hp": 1,
+            "contains_item": true,
+            "animation": {
+                "type": "blink",
+                "interval": 20
+            }
+        },
+        "pipe": {
+            "solid": true,
+            "destructible": false,
+            "bounce_multiplier": 1.0,
+            "friction": 1.0,
+            "can_be_hit": false
+        },
+        "destructible_brick": {
+            "solid": true,
+            "destructible": true,
+            "bounce_multiplier": 1.0,
+            "friction": 1.0,
+            "can_be_hit": true,
+            "hp": 2,
+            "break_particles": "debris",
+            "colors": {
+                "primary": {"r": 180, "g": 120, "b": 60},
+                "secondary": {"r": 100, "g": 60, "b": 30},
+                "crack": {"r": 100, "g": 60, "b": 30}
+            }
+        },
+        "bouncy_block": {
+            "solid": true,
+            "destructible": false,
+            "bounce_multiplier": 1.5,
+            "friction": 1.0,
+            "can_be_hit": true,
+            "hp": -1,
+            "animation": {
+                "type": "wobble",
+                "interval": 5,
+                "amplitude": 3
+            },
+            "colors": {
+                "primary": {"r": 255, "g": 100, "b": 150},
+                "secondary": {"r": 255, "g": 150, "b": 180},
+                "accent": {"r": 255, "g": 50, "b": 100}
+            },
+            "particle_effect": "impact",
+            "particle_color": {"r": 255, "g": 100, "b": 150}
+        },
+        "ice_block": {
+            "solid": true,
+            "destructible": false,
+            "bounce_multiplier": 1.0,
+            "friction": 0.1,
+            "can_be_hit": false,
+            "slippery": true,
+            "colors": {
+                "primary": {"r": 180, "g": 220, "b": 255},
+                "secondary": {"r": 220, "g": 240, "b": 255},
+                "highlight": {"r": 255, "g": 255, "b": 255}
+            }
+        },
+        "spring_block": {
+            "solid": true,
+            "destructible": false,
+            "bounce_multiplier": 2.0,
+            "friction": 1.0,
+            "can_be_hit": true,
+            "hp": -1,
+            "special": "spring",
+            "animation": {
+                "type": "compress",
+                "interval": 10
+            },
+            "colors": {
+                "base": {"r": 200, "g": 100, "b": 50},
+                "spring": {"r": 255, "g": 150, "b": 50},
+                "top": {"r": 255, "g": 150, "b": 50}
+            },
+            "particle_effect": "impact",
+            "particle_color": {"r": 255, "g": 150, "b": 50}
+        }
+    }
+}

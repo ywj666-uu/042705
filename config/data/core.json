@@ -1,0 +1,26 @@
+{
+    "display": {
+        "screen_width": 800,
+        "screen_height": 600,
+        "fps": 60,
+        "title": "超级玛丽"
+    },
+    "colors": {
+        "white": [255, 255, 255],
+        "black": [0, 0, 0],
+        "red": [255, 0, 0],
+        "green": [0, 255, 0],
+        "blue": [0, 0, 255],
+        "yellow": [255, 255, 0],
+        "brown": [139, 69, 19],
+        "orange": [255, 165, 0],
+        "gray": [128, 128, 128],
+        "sky_blue": [135, 206, 235]
+    },
+    "audio": {
+        "sample_rate": 44100,
+        "sample_width": 2,
+        "effects_volume": 0.7,
+        "music_volume": 0.5
+    }
+}
