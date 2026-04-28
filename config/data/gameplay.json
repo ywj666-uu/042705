@@ -1,0 +1,73 @@
+{
+    "player": {
+        "speed": 5.0,
+        "jump_speed": -15.0,
+        "gravity": 0.8,
+        "max_fall_speed": 15.0,
+        "acceleration": 0.8,
+        "deceleration": 0.5,
+        "air_control": 0.3,
+        "skid_threshold": 0.3,
+        "invincible_duration": 120,
+        "stomp_bounce_speed": -10.0
+    },
+    "enemy": {
+        "speed": 2.0,
+        "gravity_multiplier": 0.8,
+        "max_fall_speed_multiplier": 0.8,
+        "death_duration": 60,
+        "shell_speed": 8
+    },
+    "item": {
+        "speed": 2.0,
+        "gravity_multiplier": 0.8,
+        "max_fall_speed_multiplier": 0.8,
+        "coin_lifetime": 120,
+        "star_invincible_duration": 600
+    },
+    "physics": {
+        "stomp_threshold": 10,
+        "precision": 1,
+        "screen_bounds_margin": 100,
+        "item_spawn_offset": 40,
+        "timestep": 0.016666666666666666,
+        "max_physics_steps": 5,
+        "float_precision": 100
+    },
+    "animation": {
+        "player_walk_interval": 10,
+        "enemy_walk_interval": 15,
+        "item_walk_interval": 15,
+        "coin_interval": 10,
+        "question_block_interval": 20
+    },
+    "rewind": {
+        "max_frames": 300,
+        "speed_multiplier": 3,
+        "cooldown": 60
+    },
+    "dynamic_tile": {
+        "destructible_hp": 2,
+        "destructible_particle_count": 8,
+        "bouncy_multiplier": 1.5,
+        "ice_friction": 0.1,
+        "spring_bounce_multiplier": 2.0
+    },
+    "particle": {
+        "gravity": 0.3,
+        "max_lifetime": 60,
+        "max_count": 200,
+        "dust_count": 5,
+        "dust_speed": 2.0,
+        "dust_lifetime": 20,
+        "jump_count": 3,
+        "jump_speed": 1.0,
+        "jump_lifetime": 15,
+        "debris_count": 12,
+        "debris_speed": 5.0,
+        "debris_lifetime": 45,
+        "sparkle_count": 8,
+        "sparkle_speed": 3.0,
+        "sparkle_lifetime": 30
+    }
+}
