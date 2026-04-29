@@ -317,3 +317,105 @@ def create_procedural_level(seed: Optional[int] = None,
     generated_level = generator.generate(width, height, tile_size)
     
     return ProceduralLevel(generated_level, world_state_manager, difficulty_ai)
+
+
+class JSONLevel(Level):
+    def __init__(self, level_data_obj):
+        from level_data import LevelData, LevelDataFactory
+        
+        self._level_data_obj = level_data_obj
+        self._factory = LevelDataFactory()
+        
+        self.tile_size = level_data_obj.config.tile_size
+        self.width = level_data_obj.config.width * self.tile_size
+        self.height = level_data_obj.config.height * self.tile_size
+        
+        self.tiles = pygame.sprite.Group()
+        self.pipes = pygame.sprite.Group()
+        self.question_blocks = pygame.sprite.Group()
+        self.bricks = pygame.sprite.Group()
+        
+        self.destructible_blocks = pygame.sprite.Group()
+        self.bouncy_blocks = pygame.sprite.Group()
+        self.ice_blocks = pygame.sprite.Group()
+        self.spring_blocks = pygame.sprite.Group()
+        
+        self.camera_x = 0
+        self.camera_y = 0
+        self.camera_speed = 0
+        
+        self.background_color = tuple(level_data_obj.config.background_color)
+        
+        self.zones = self._factory.create_zones(level_data_obj)
+        
+        self.enemy_placements = level_data_obj.enemies
+        self.item_placements = level_data_obj.items
+        
+        self._load_tiles()
+        
+    def _load_tiles(self):
+        tile_groups = self._factory.create_tiles_by_group(self._level_data_obj)
+        
+        for tile in tile_groups['all']:
+            self.tiles.add(tile)
+            
+        for tile in tile_groups['ground']:
+            pass
+            
+        for tile in tile_groups['bricks']:
+            self.bricks.add(tile)
+            
+        for tile in tile_groups['question_blocks']:
+            self.question_blocks.add(tile)
+            
+        for tile in tile_groups['bouncy_blocks']:
+            self.bouncy_blocks.add(tile)
+            
+        for tile in tile_groups['ice_blocks']:
+            self.ice_blocks.add(tile)
+            
+        for tile in tile_groups['spring_blocks']:
+            self.spring_blocks.add(tile)
+            
+        for tile in tile_groups['destructible_blocks']:
+            self.destructible_blocks.add(tile)
+            self.bricks.add(tile)
+            
+        for tile in tile_groups['pipes']:
+            self.pipes.add(tile)
+            
+    def get_enemy_placements(self) -> List:
+        return self.enemy_placements
+    
+    def get_item_placements(self) -> List:
+        return self.item_placements
+    
+    def get_player_start(self) -> Tuple[int, int]:
+        return self._factory.get_start_position(self._level_data_obj)
+    
+    def get_goal_position(self) -> Tuple[int, int]:
+        return self._factory.get_goal_position(self._level_data_obj)
+    
+    @classmethod
+    def from_file(cls, filepath: str):
+        from level_data import get_level_factory
+        
+        factory = get_level_factory()
+        level_data = factory.load_from_file(filepath)
+        return cls(level_data)
+    
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]):
+        from level_data import get_level_factory
+        
+        factory = get_level_factory()
+        level_data = factory.load_from_dict(data)
+        return cls(level_data)
+
+
+def create_json_level(filepath: str):
+    return JSONLevel.from_file(filepath)
+
+
+def create_level_from_dict(data: Dict[str, Any]):
+    return JSONLevel.from_dict(data)
