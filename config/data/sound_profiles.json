@@ -1,0 +1,114 @@
+{
+    "sound_effects": {
+        "jump": {
+            "waveform": "square",
+            "frequency_start": 300,
+            "frequency_end": 600,
+            "duration": 0.15,
+            "attack": 0.01,
+            "decay": 0.08,
+            "sustain": 0.2,
+            "release": 0.1,
+            "volume_modifier": 1.0
+        },
+        "land": {
+            "waveform": "triangle",
+            "frequency_start": 150,
+            "frequency_end": 80,
+            "duration": 0.1,
+            "attack": 0.02,
+            "decay": 0.1,
+            "sustain": 0.3,
+            "release": 0.2,
+            "volume_modifier": 0.8
+        },
+        "stomp": {
+            "waveform": "square",
+            "frequency_start": 400,
+            "frequency_end": 400,
+            "duration": 0.08,
+            "attack": 0.01,
+            "decay": 0.08,
+            "sustain": 0.2,
+            "release": 0.1,
+            "volume_modifier": 0.8
+        },
+        "coin": {
+            "waveform": "sine",
+            "frequency_start": 880,
+            "frequency_end": 1320,
+            "duration": 0.2,
+            "attack": 0.01,
+            "decay": 0.2,
+            "sustain": 0.4,
+            "release": 0.15,
+            "volume_modifier": 1.0
+        },
+        "powerup": {
+            "waveform": "sawtooth",
+            "frequency_start": 440,
+            "frequency_end": 880,
+            "duration": 0.3,
+            "attack": 0.05,
+            "decay": 0.15,
+            "sustain": 0.6,
+            "release": 0.2,
+            "volume_modifier": 1.0
+        },
+        "death": {
+            "waveform": "sawtooth",
+            "frequency_start": 400,
+            "frequency_end": 50,
+            "duration": 0.5,
+            "attack": 0.05,
+            "decay": 0.3,
+            "sustain": 0.2,
+            "release": 0.4,
+            "volume_modifier": 1.0
+        },
+        "rewind": {
+            "waveform": "sawtooth",
+            "frequency_start": 200,
+            "frequency_end": 200,
+            "duration": 0.1,
+            "attack": 0.01,
+            "decay": 0.1,
+            "sustain": 0.3,
+            "release": 0.1,
+            "volume_modifier": 0.6
+        },
+        "bounce": {
+            "waveform": "sine",
+            "frequency_start": 400,
+            "frequency_end": 500,
+            "duration": 0.12,
+            "attack": 0.01,
+            "decay": 0.1,
+            "sustain": 0.3,
+            "release": 0.15,
+            "volume_modifier": 1.0
+        },
+        "break": {
+            "waveform": "noise",
+            "frequency_start": 150,
+            "frequency_end": 150,
+            "duration": 0.2,
+            "attack": 0.01,
+            "decay": 0.1,
+            "sustain": 0.3,
+            "release": 0.2,
+            "volume_modifier": 0.7
+        },
+        "hit": {
+            "waveform": "square",
+            "frequency_start": 200,
+            "frequency_end": 100,
+            "duration": 0.1,
+            "attack": 0.01,
+            "decay": 0.1,
+            "sustain": 0.2,
+            "release": 0.1,
+            "volume_modifier": 0.8
+        }
+    }
+}
