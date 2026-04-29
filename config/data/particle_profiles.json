@@ -1,0 +1,121 @@
+{
+    "particle_types": {
+        "dust": {
+            "count": 5,
+            "speed_min": 1.0,
+            "speed_max": 2.0,
+            "lifetime_min": 10,
+            "lifetime_max": 20,
+            "size_min": 3,
+            "size_max": 6,
+            "gravity": 0.1,
+            "fade_rate": 5,
+            "colors": [
+                {"r": 139, "g": 69, "b": 19, "weight": 3},
+                {"r": 101, "g": 67, "b": 33, "weight": 2},
+                {"r": 160, "g": 120, "b": 80, "weight": 1}
+            ],
+            "spread_angle_start": 0,
+            "spread_angle_end": 3.14159,
+            "direction_bias_y": -0.5
+        },
+        "jump_trail": {
+            "count": 3,
+            "speed_min": 0.3,
+            "speed_max": 1.0,
+            "lifetime_min": 8,
+            "lifetime_max": 15,
+            "size_min": 2,
+            "size_max": 4,
+            "gravity": 0.06,
+            "fade_rate": 10,
+            "colors": [
+                {"r": 255, "g": 255, "b": 200, "weight": 2},
+                {"r": 255, "g": 230, "b": 180, "weight": 1}
+            ],
+            "spread_angle_start": -1.5708,
+            "spread_angle_end": 1.5708,
+            "direction_bias_y": 0.3
+        },
+        "debris": {
+            "count": 12,
+            "speed_min": 2.5,
+            "speed_max": 5.0,
+            "lifetime_min": 23,
+            "lifetime_max": 45,
+            "size_min": 4,
+            "size_max": 8,
+            "gravity": 0.3,
+            "fade_rate": 3,
+            "colors": [
+                {"r": 180, "g": 120, "b": 60, "weight": 3},
+                {"r": 200, "g": 150, "b": 80, "weight": 2},
+                {"r": 100, "g": 60, "b": 30, "weight": 1}
+            ],
+            "spread_angle_start": 0.628,
+            "spread_angle_end": 2.513,
+            "direction_bias_y": -1.0,
+            "random_direction": true
+        },
+        "sparkle": {
+            "count": 8,
+            "speed_min": 1.0,
+            "speed_max": 3.0,
+            "lifetime_min": 15,
+            "lifetime_max": 30,
+            "size_min": 3,
+            "size_max": 6,
+            "gravity": 0.03,
+            "fade_rate": 8,
+            "colors": [
+                {"r": 255, "g": 255, "b": 0, "weight": 3},
+                {"r": 255, "g": 215, "b": 0, "weight": 2},
+                {"r": 255, "g": 200, "b": 100, "weight": 1}
+            ],
+            "spread_angle_start": 0,
+            "spread_angle_end": 6.28318,
+            "direction_bias_y": 0.0,
+            "random_direction": true
+        },
+        "impact": {
+            "count": 8,
+            "speed_min": 3.0,
+            "speed_max": 7.0,
+            "lifetime_min": 15,
+            "lifetime_max": 30,
+            "size_min": 3,
+            "size_max": 5,
+            "gravity": 0.15,
+            "fade_rate": 10,
+            "colors": [
+                {"r": 255, "g": 100, "b": 50, "weight": 2},
+                {"r": 255, "g": 150, "b": 50, "weight": 2},
+                {"r": 255, "g": 200, "b": 100, "weight": 1}
+            ],
+            "spread_angle_start": 0.628,
+            "spread_angle_end": 2.513,
+            "direction_bias_y": -1.0,
+            "random_direction": true
+        },
+        "death": {
+            "count": 15,
+            "speed_min": 2.0,
+            "speed_max": 6.0,
+            "lifetime_min": 30,
+            "lifetime_max": 60,
+            "size_min": 4,
+            "size_max": 8,
+            "gravity": 0.3,
+            "fade_rate": 5,
+            "colors": [
+                {"r": 128, "g": 128, "b": 128, "weight": 3},
+                {"r": 100, "g": 100, "b": 100, "weight": 2},
+                {"r": 80, "g": 80, "b": 80, "weight": 1}
+            ],
+            "spread_angle_start": 0,
+            "spread_angle_end": 6.28318,
+            "direction_bias_y": -0.5,
+            "random_direction": true
+        }
+    }
+}

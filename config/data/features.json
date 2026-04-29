@@ -1,0 +1,63 @@
+{
+    "features": {
+        "time_rewind": {
+            "state": "enabled",
+            "description": "时空回溯机制 - 按R键倒带时间",
+            "metadata": {
+                "max_frames": 300,
+                "speed_multiplier": 3,
+                "cooldown": 60
+            }
+        },
+        "inertia_system": {
+            "state": "enabled",
+            "description": "惯性动量系统 - 平滑加减速手感",
+            "metadata": {
+                "acceleration": 0.8,
+                "deceleration": 0.5
+            }
+        },
+        "particle_system": {
+            "state": "enabled",
+            "description": "粒子特效系统 - 跳跃/落地/破坏粒子",
+            "metadata": {
+                "max_particles": 200
+            }
+        },
+        "sound_synthesizer": {
+            "state": "enabled",
+            "description": "程序化音效合成 - 实时生成动态音效",
+            "metadata": {
+                "sample_rate": 44100
+            }
+        },
+        "dynamic_tiles": {
+            "state": "enabled",
+            "description": "动态环境互动 - 可破坏/弹跳/冰面/弹簧",
+            "metadata": {}
+        },
+        "advanced_physics": {
+            "state": "enabled",
+            "description": "高级物理引擎 - 状态机/固定时间步长",
+            "metadata": {
+                "timestep": 0.016666666666666666
+            }
+        },
+        "debug_overlay": {
+            "state": "disabled",
+            "description": "调试信息覆盖层"
+        },
+        "invincibility_cheat": {
+            "state": "disabled",
+            "description": "无敌作弊模式"
+        },
+        "infinite_lives": {
+            "state": "disabled",
+            "description": "无限生命作弊"
+        },
+        "show_hitboxes": {
+            "state": "disabled",
+            "description": "显示碰撞箱调试"
+        }
+    }
+}
